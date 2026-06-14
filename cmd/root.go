@@ -6,7 +6,6 @@ import (
 
 var (
 	version   = "dev"
-	buildTime = "unknown"
 	jsonOutput bool
 	dryRun     bool
 )
