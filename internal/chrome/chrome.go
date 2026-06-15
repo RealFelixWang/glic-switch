@@ -44,6 +44,8 @@ func IsRunning() bool {
 		cmd = exec.Command("pgrep", "-x", "Google Chrome")
 	case "windows":
 		cmd = exec.Command("tasklist", "/FI", "IMAGENAME eq chrome.exe")
+	default:
+		return false
 	}
 	return cmd.Run() == nil
 }
@@ -61,6 +63,8 @@ func Stop() error {
 		cmd = exec.Command("pkill", "-x", "google-chrome")
 	case "windows":
 		cmd = exec.Command("taskkill", "/IM", "chrome.exe")
+	default:
+		return fmt.Errorf("unsupported platform: %s", runtime.GOOS)
 	}
 
 	if err := cmd.Run(); err != nil {
@@ -86,6 +90,8 @@ func ForceStop() error {
 		cmd = exec.Command("pkill", "-9", "-x", "google-chrome")
 	case "windows":
 		cmd = exec.Command("taskkill", "/F", "/IM", "chrome.exe")
+	default:
+		return fmt.Errorf("unsupported platform: %s", runtime.GOOS)
 	}
 	return cmd.Run()
 }
