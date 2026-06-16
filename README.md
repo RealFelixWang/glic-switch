@@ -27,13 +27,13 @@ Chrome's Gemini feature (Glic) requires specific configuration fields that Chrom
 #### Homebrew (macOS/Linux) - Recommended
 
 ```bash
-brew tap RealFelixWang/tap
+brew tap fxw-labs/tap
 brew install glic-switch
 ```
 
 #### Manual Download
 
-Download the latest release for your platform from [GitHub Releases](https://github.com/RealFelixWang/glic-switch/releases):
+Download the latest release for your platform from [GitHub Releases](https://github.com/fxw-labs/glic-switch/releases):
 
 | Platform | Architecture | Download |
 |----------|--------------|----------|
@@ -60,7 +60,7 @@ $env:PATH += ";$env:LOCALAPPDATA\Programs\glic-switch"
 #### Build from Source
 
 ```bash
-git clone https://github.com/RealFelixWang/glic-switch.git
+git clone https://github.com/fxw-labs/glic-switch.git
 cd glic-switch
 make install
 ```
@@ -272,13 +272,13 @@ Chrome 的 Gemini 功能需要特定的配置字段，但 Chrome 每次启动都
 #### Homebrew (macOS/Linux) - 推荐
 
 ```bash
-brew tap RealFelixWang/tap
+brew tap fxw-labs/tap
 brew install glic-switch
 ```
 
 #### 手动下载
 
-从 [GitHub Releases](https://github.com/RealFelixWang/glic-switch/releases) 下载适合你平台的最新版本：
+从 [GitHub Releases](https://github.com/fxw-labs/glic-switch/releases) 下载适合你平台的最新版本：
 
 | 平台 | 架构 | 下载文件 |
 |------|------|----------|
@@ -305,7 +305,7 @@ $env:PATH += ";$env:LOCALAPPDATA\Programs\glic-switch"
 #### 从源码编译
 
 ```bash
-git clone https://github.com/RealFelixWang/glic-switch.git
+git clone https://github.com/fxw-labs/glic-switch.git
 cd glic-switch
 make install
 ```
