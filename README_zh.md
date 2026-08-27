@@ -2,6 +2,11 @@
 
 [English](README.md) | 简体中文
 
+[![GitHub release](https://img.shields.io/github/v/release/fxw-labs/glic-switch?color=blue)](https://github.com/fxw-labs/glic-switch/releases)
+[![Downloads](https://img.shields.io/github/downloads/fxw-labs/glic-switch/total?color=orange)](https://github.com/fxw-labs/glic-switch/releases)
+[![License](https://img.shields.io/github/license/fxw-labs/glic-switch)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/fxw-labs/glic-switch?style=social)](https://github.com/fxw-labs/glic-switch/stargazers)
+
 ---
 
 ### 一条命令启用 Chrome 中的 Google Gemini
@@ -211,7 +216,7 @@ Chrome 将核心全局配置存储在 `Local State`，并将用户偏好存储�
 ### 系统要求
 
 - **Chrome**: 147 版本或更高（Gemini 功能要求）
-- **OS**: macOS 12+, Linux (glibc 2.17+), Windows 10+
+- **OS**: macOS 12+, Linux (glibc 2.17+)、Windows 10+
 - **网络**: 可能需要 VPN 才能访问 Gemini 服务
 
 ### 常见问题
@@ -247,6 +252,10 @@ export PATH=$PATH:/usr/local/bin
 3. Commit 你的更改 (`git commit -m 'Add amazing feature'`)
 4. Push 到分支 (`git push origin feature/amazing-feature`)
 5. 打开一个 Pull Request
+
+### Star 增长趋势
+
+[![Star History Chart](https://api.star-history.com/svg?repos=fxw-labs/glic-switch&type=Date)](https://star-history.com/#fxw-labs/glic-switch&Date)
 
 ### 许可证
 

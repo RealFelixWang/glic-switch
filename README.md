@@ -2,6 +2,11 @@
 
 English | [简体中文](README_zh.md)
 
+[![GitHub release](https://img.shields.io/github/v/release/fxw-labs/glic-switch?color=blue)](https://github.com/fxw-labs/glic-switch/releases)
+[![Downloads](https://img.shields.io/github/downloads/fxw-labs/glic-switch/total?color=orange)](https://github.com/fxw-labs/glic-switch/releases)
+[![License](https://img.shields.io/github/license/fxw-labs/glic-switch)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/fxw-labs/glic-switch?style=social)](https://github.com/fxw-labs/glic-switch/stargazers)
+
 ---
 
 ### One command to enable Google Gemini in Chrome
@@ -247,6 +252,10 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 3. Commit your changes (`git commit -m 'Add amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
+
+### Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=fxw-labs/glic-switch&type=Date)](https://star-history.com/#fxw-labs/glic-switch&Date)
 
 ### License
 
