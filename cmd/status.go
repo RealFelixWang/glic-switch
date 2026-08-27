@@ -11,12 +11,12 @@ import (
 )
 
 type StatusOutput struct {
-	LauncherEnabled    bool   `json:"launcher_enabled"`
-	MultiInstance      bool   `json:"multi_instance"`
-	VariationsCountry  string `json:"variations_country"`
-	SafeSeedPermanent  string `json:"safe_seed_permanent"`
-	SafeSeedSession    string `json:"safe_seed_session"`
-	Status             string `json:"status"`
+	LauncherEnabled   bool   `json:"launcher_enabled"`
+	MultiInstance     bool   `json:"multi_instance"`
+	VariationsCountry string `json:"variations_country"`
+	SafeSeedPermanent string `json:"safe_seed_permanent"`
+	SafeSeedSession   string `json:"safe_seed_session"`
+	Status            string `json:"status"`
 }
 
 var statusCmd = &cobra.Command{
@@ -33,12 +33,28 @@ var statusCmd = &cobra.Command{
 			return fmt.Errorf("failed to read config: %w", err)
 		}
 
+		prefPaths, _ := platform.ProfilePreferencePaths()
+
+		variationsCountry := ""
+		if cfg.Browser != nil {
+			variationsCountry = cfg.Browser.VariationsCountry
+		}
+
+		multiInstance := (cfg.Glic != nil && cfg.Glic.MultiInstanceEnabledByTier) ||
+			config.CheckProfileMultiInstance(prefPaths) ||
+			config.CheckProfileEligibility(cfg)
+
+		safeSeedSession := cfg.VariationsSafeSeedSessionConsistency
+		if safeSeedSession == "" {
+			safeSeedSession = cfg.VariationsSafeSeedPermanentConsistency
+		}
+
 		output := StatusOutput{
 			LauncherEnabled:   cfg.Glic != nil && cfg.Glic.LauncherEnabled,
-			MultiInstance:     cfg.Glic != nil && cfg.Glic.MultiInstanceEnabledByTier,
-			VariationsCountry: cfg.Browser.VariationsCountry,
+			MultiInstance:     multiInstance,
+			VariationsCountry: variationsCountry,
 			SafeSeedPermanent: cfg.VariationsSafeSeedPermanentConsistency,
-			SafeSeedSession:   cfg.VariationsSafeSeedSessionConsistency,
+			SafeSeedSession:   safeSeedSession,
 		}
 
 		if output.LauncherEnabled && output.VariationsCountry == "us" {

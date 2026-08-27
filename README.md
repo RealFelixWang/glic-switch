@@ -19,7 +19,8 @@ Chrome's Gemini feature (Glic) requires specific configuration fields that Chrom
 - **Simple**: One command to enable/disable Gemini
 - **Cross-platform**: Works on macOS, Linux, and Windows
 - **No dependencies**: Single binary, no runtime required
-- **Safe**: Restores original config when disabling
+- **Safe & Non-destructive**: Preserves all untouched Chrome settings and profile data
+- **Comprehensive Patching**: Synchronizes `Local State`, Profile `Preferences`, and Chromium feature switches
 - **Scriptable**: JSON output for automation
 
 ### Installation
@@ -77,8 +78,8 @@ glic-switch on
 
 This will:
 1. Stop Chrome if running
-2. Patch the `Local State` config file
-3. Launch Chrome with Gemini enabled
+2. Patch `Local State` and Profile `Preferences`
+3. Launch Chrome with Gemini feature flags and country overrides
 
 Output:
 ```
@@ -103,7 +104,7 @@ glic-switch off
 
 This will:
 1. Stop Chrome if running
-2. Restore original config (set variations to `cn`)
+2. Restore original config (set variations to `cn` and disable flags)
 3. Launch Chrome without Gemini
 
 Output:
@@ -127,11 +128,11 @@ glic-switch status
 Output:
 ```
 Gemini (Glic) Status:
-  launcher_enabled:        ✅ true
-  multi_instance:          ✅ true
-  variations_country:      ✅ us
-  safe_seed_permanent:     ✅ us
-  safe_seed_session:       ✅ us
+  ✅ launcher_enabled          true
+  ✅ multi_instance            true
+  ✅ variations_country        us
+  ✅ safe_seed_permanent       us
+  ✅ safe_seed_session         us
 
 Status: ACTIVE
 ```
@@ -170,38 +171,44 @@ glic-switch status --json
 }
 ```
 
-#### Dry Run Example
+### How It Works & Technical Insights
 
-```bash
-glic-switch on --dry-run
-```
-
-```
-Stopping Chrome... done
-Enabling Gemini...
-[dry-run] Would enable Gemini config
-```
-
-### How It Works
-
-Chrome stores its configuration in a JSON file called `Local State`:
+Chrome stores its configuration in `Local State` and Profile `Preferences`:
 
 - **macOS**: `~/Library/Application Support/Google/Chrome/Local State`
 - **Linux**: `~/.config/google-chrome/Local State`
 - **Windows**: `%LOCALAPPDATA%\Google\Chrome\User Data\Local State`
 
-`glic-switch` modifies these fields in the config:
+`glic-switch` orchestrates several layers of Chromium mechanics:
 
-| Field | Value | Description |
-|-------|-------|-------------|
-| `glic.launcher_enabled` | `true` | Gemini feature toggle |
-| `glic.multi_instance_enabled_by_tier` | `true` | Multi-instance support |
-| `browser.variations_country` | `us` | Browser variation country |
-| `variations_country` | `us` | Variation country |
-| `variations_safe_seed_permanent_consistency_country` | `us` | Permanent consistency country |
-| `variations_safe_seed_session_consistency_country` | `us` | Session consistency country |
+| Layer | Key / Switch | Value | Description |
+|-------|--------------|-------|-------------|
+| `Local State` | `glic.launcher_enabled` | `true` | Enables the Glic launcher interface |
+| `Local State` | `glic.multi_instance_enabled_by_tier` | `true` | Multi-instance capability flag |
+| `Local State` | `variations_permanent_overridden_country` | `us` | Chromium official country override pref (from `variations_service.cc`) |
+| `Local State` | `browser.variations_country` | `us` | Browser variation country |
+| `Local State` | `variations_country` | `us` | Variations service country |
+| `Local State` | `variations_safe_seed_permanent_consistency_country` | `us` | Safe seed permanent country |
+| `Local State` | `variations_safe_seed_session_consistency_country` | `us` | Safe seed session country |
+| `Preferences` | `glic.rollout_eligibility` | `true` | Profile-level rollout eligibility |
+| `Preferences` | `glic.previously_not_allowed` | `false` | Unblocks feature restriction for the profile |
+| `Preferences` | `glic.multi_instance_enabled_by_tier` | `true` | Profile-level multi-instance flag |
+| `Chrome CLI` | `--variations-override-country=us` | - | Forces in-memory session country to US on startup |
+| `Chrome CLI` | `--enable-features=Glic,GlicMultiWindow,GlicLauncher,GlicRolloutEligibility` | - | Enforces feature switches across browser sessions |
 
-Chrome resets some of these fields on every launch, which is why you need to run `glic-switch on` each time.
+#### Known Pitfalls & Solutions
+
+1. **Session Seed Reset (`safe_seed_session: cn`)**:
+   - *Problem*: Chromium's variations service queries Google's seed servers periodically and resets `safe_seed_session_consistency_country` to the IP's actual geolocation (e.g. `cn`).
+   - *Solution*: `glic-switch` configures the Chromium internal `variations_permanent_overridden_country: "us"` pref and starts Chrome with `--variations-override-country=us`, locking the session consistency country.
+
+2. **Profile-level Multi-Instance Invalidation (`multi_instance: false`)**:
+   - *Problem*: Multi-instance support is bound to individual Profile preferences (`Default/Preferences`) and runtime eligibility evaluation. Updating only `Local State` causes Chrome to discard the setting during sync.
+   - *Solution*: `glic-switch` patches all Profile `Preferences` files (`rollout_eligibility: true`, `previously_not_allowed: false`, `multi_instance_enabled_by_tier: true`) and passes runtime feature overrides.
+
+3. **Data Loss Prevention in `Local State`**:
+   - *Problem*: Serializing a partial struct to `Local State` deletes thousands of unrelated Chrome keys (bookmarks, sync settings, extensions).
+   - *Solution*: `glic-switch` utilizes raw JSON map decoding to preserve every unmanaged key and structure byte-for-byte.
 
 ### Requirements
 
@@ -231,7 +238,7 @@ export PATH=$PATH:/usr/local/bin
 
 #### Permission denied
 
-Don't run with `sudo`. The tool needs to access your user's Chrome config, which doesn't require elevated permissions.
+Do not run with `sudo`. The tool needs to access your user's Chrome config, which doesn't require elevated permissions.
 
 ### Contributing
 
@@ -264,7 +271,8 @@ Chrome 的 Gemini 功能需要特定的配置字段，但 Chrome 每次启动都
 - **简单**：一条命令启用/禁用 Gemini
 - **跨平台**：支持 macOS、Linux 和 Windows
 - **无依赖**：单个二进制文件，无需运行时环境
-- **安全**：禁用时会恢复原始配置
+- **安全非破坏**：完整保留 Chrome 中其他所有扩展、书签与 Profile 数据
+- **多层级配置修补**：同时修补 `Local State`、Profile 偏好与 Chromium 启动参数
 - **可脚本化**：支持 JSON 输出，便于自动化
 
 ### 安装方法
@@ -322,8 +330,8 @@ glic-switch on
 
 执行流程：
 1. 如果 Chrome 正在运行，先关闭
-2. 修改 `Local State` 配置文件
-3. 启动 Chrome，Gemini 已启用
+2. 修改 `Local State` 与 Profile `Preferences` 配置文件
+3. 注入变体覆盖与 Feature Switches 参数启动 Chrome，Gemini 已启用
 
 输出示例：
 ```
@@ -348,7 +356,7 @@ glic-switch off
 
 执行流程：
 1. 如果 Chrome 正在运行，先关闭
-2. 恢复原始配置（将 variations 设置为 `cn`）
+2. 恢复原始配置（将 variations 设置为 `cn`，清除 Profile 资格修补）
 3. 启动 Chrome，Gemini 已禁用
 
 输出示例：
@@ -372,11 +380,11 @@ glic-switch status
 输出示例：
 ```
 Gemini (Glic) Status:
-  launcher_enabled:        ✅ true
-  multi_instance:          ✅ true
-  variations_country:      ✅ us
-  safe_seed_permanent:     ✅ us
-  safe_seed_session:       ✅ us
+  ✅ launcher_enabled          true
+  ✅ multi_instance            true
+  ✅ variations_country        us
+  ✅ safe_seed_permanent       us
+  ✅ safe_seed_session         us
 
 Status: ACTIVE
 ```
@@ -415,43 +423,49 @@ glic-switch status --json
 }
 ```
 
-#### 预览模式示例
+### 工作原理与技术痛点解析
 
-```bash
-glic-switch on --dry-run
-```
-
-```
-Stopping Chrome... done
-Enabling Gemini...
-[dry-run] Would enable Gemini config
-```
-
-### 工作原理
-
-Chrome 将配置存储在一个名为 `Local State` 的 JSON 文件中：
+Chrome 将核心全局配置存储在 `Local State`，并将用户偏好存储在 `Default/Preferences` 等文件：
 
 - **macOS**: `~/Library/Application Support/Google/Chrome/Local State`
 - **Linux**: `~/.config/google-chrome/Local State`
 - **Windows**: `%LOCALAPPDATA%\Google\Chrome\User Data\Local State`
 
-`glic-switch` 会修改配置中的以下字段：
+`glic-switch` 协同处理了以下核心字段与启动开关：
 
-| 字段 | 值 | 说明 |
-|------|-----|------|
-| `glic.launcher_enabled` | `true` | Gemini 功能开关 |
-| `glic.multi_instance_enabled_by_tier` | `true` | 多实例支持 |
-| `browser.variations_country` | `us` | 浏览器变体国家 |
-| `variations_country` | `us` | 变体国家 |
-| `variations_safe_seed_permanent_consistency_country` | `us` | 永久一致性国家 |
-| `variations_safe_seed_session_consistency_country` | `us` | 会话一致性国家 |
+| 层级 | 字段 / 启动参数 | 设定值 | 说明 |
+|------|----------------|--------|------|
+| `Local State` | `glic.launcher_enabled` | `true` | Gemini 功能开关 |
+| `Local State` | `glic.multi_instance_enabled_by_tier` | `true` | 多实例支持 |
+| `Local State` | `variations_permanent_overridden_country` | `us` | Chromium 官方地区永久覆盖键（来源：`variations_service.cc`） |
+| `Local State` | `browser.variations_country` | `us` | 浏览器变体国家 |
+| `Local State` | `variations_country` | `us` | 变体国家 |
+| `Local State` | `variations_safe_seed_permanent_consistency_country` | `us` | 永久一致性国家 |
+| `Local State` | `variations_safe_seed_session_consistency_country` | `us` | 会话一致性国家 |
+| `Preferences` | `glic.rollout_eligibility` | `true` | Profile 级别功能发布资格 |
+| `Preferences` | `glic.previously_not_allowed` | `false` | 解除针对 Profile 的地区历史封锁 |
+| `Preferences` | `glic.multi_instance_enabled_by_tier` | `true` | Profile 级别多实例启用标记 |
+| `Chrome CLI` | `--variations-override-country=us` | - | 强制 Chrome 在内存中将 Session 国家锁定为 US |
+| `Chrome CLI` | `--enable-features=Glic,GlicMultiWindow,GlicLauncher,GlicRolloutEligibility` | - | 强制开启 Glic 相关 Feature Flags |
 
-Chrome 每次启动都会重置其中一些字段，这就是为什么每次都需要运行 `glic-switch on`。
+#### 踩坑记录与解决方案
+
+1. **会话种子重置问题（`safe_seed_session: cn`）**：
+   - **痛点**：Chrome 每次启动都会在后台连接 Google Variations 服务器同步变体种子。如果出口 IP 处于中国大陆，服务器返回的种子会直接把 `variations_safe_seed_session_consistency_country` 冲刷回 `cn`。
+   - **解决方案**：利用 Chromium 内置的 `variations_permanent_overridden_country: "us"` 属性（Chromium 源码中该字段优先级高于服务器返回种子），并在启动时注入 `--variations-override-country=us` 参数，使会话一致性地区彻底锁定为 `us`。
+
+2. **多实例失效问题（`multi_instance: false`）**：
+   - **痛点**：多实例支持不仅依赖 `Local State`，还严格绑定各个 Profile 的 `Preferences` 文件及 Profile 同步状态。若只改全局 `Local State`，Chrome 在加载 Profile 时会将该字段从 `glic` 对象中抹除。
+   - **解决方案**：遍历修补所有 Profile 的 `Preferences`，写入 `rollout_eligibility: true`、`multi_instance_enabled_by_tier: true` 并解除 `previously_not_allowed` 封禁，同时配合 `--enable-features=GlicMultiWindow` 启动开关。
+
+3. **`Local State` 字段丢失隐患**：
+   - **痛点**：如果使用常规的 Go 结构体序列化 `Local State`，未被结构体声明的几百个 Chrome 内部字段（书签同步、扩展列表、账号 Token 等）都会被清空。
+   - **解决方案**：引入基于 `map[string]json.RawMessage` 的透明代理序列化机制，只针对性覆盖 Glic 与 Variations 字段，确保 Chrome 原有数据 100% 完整保留。
 
 ### 系统要求
 
 - **Chrome**: 147 版本或更高（Gemini 功能要求）
-- **系统**: macOS 12+、Linux (glibc 2.17+)、Windows 10+
+- **OS**: macOS 12+、Linux (glibc 2.17+)、Windows 10+
 - **网络**: 可能需要 VPN 才能访问 Gemini 服务
 
 ### 常见问题
@@ -484,8 +498,8 @@ export PATH=$PATH:/usr/local/bin
 
 1. Fork 本仓库
 2. 创建你的功能分支 (`git checkout -b feature/amazing-feature`)
-3. 提交你的更改 (`git commit -m '添加新功能'`)
-4. 推送到分支 (`git push origin feature/amazing-feature`)
+3. Commit 你的更改 (`git commit -m 'Add amazing feature'`)
+4. Push 到分支 (`git push origin feature/amazing-feature`)
 5. 打开一个 Pull Request
 
 ### 许可证

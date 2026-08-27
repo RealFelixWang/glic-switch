@@ -32,12 +32,15 @@ var onCmd = &cobra.Command{
 			return fmt.Errorf("failed to read config: %w", err)
 		}
 
+		prefPaths, _ := platform.ProfilePreferencePaths()
+
 		if dryRun {
 			fmt.Println("[dry-run] Would enable Gemini config")
 			return nil
 		}
 
 		config.Enable(cfg)
+		_ = config.PatchProfilePreferences(prefPaths, true)
 		printEnableStatus(cfg)
 
 		if err := config.Write(path, cfg); err != nil {
@@ -45,7 +48,10 @@ var onCmd = &cobra.Command{
 		}
 
 		fmt.Println("\nStarting Chrome...")
-		if err := chrome.Launch(); err != nil {
+		if err := chrome.Launch(
+			"--variations-override-country=us",
+			"--enable-features=Glic,GlicMultiWindow,GlicLauncher,GlicRolloutEligibility",
+		); err != nil {
 			return fmt.Errorf("failed to launch Chrome: %w", err)
 		}
 		fmt.Println("done")

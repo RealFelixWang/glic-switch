@@ -32,12 +32,15 @@ var offCmd = &cobra.Command{
 			return fmt.Errorf("failed to read config: %w", err)
 		}
 
+		prefPaths, _ := platform.ProfilePreferencePaths()
+
 		if dryRun {
 			fmt.Println("[dry-run] Would disable Gemini config")
 			return nil
 		}
 
 		config.Disable(cfg)
+		_ = config.PatchProfilePreferences(prefPaths, false)
 		fmt.Println("  ✅ removed glic config")
 		fmt.Println("  ✅ restored variations to cn")
 

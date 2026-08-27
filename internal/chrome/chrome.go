@@ -96,12 +96,12 @@ func ForceStop() error {
 	return cmd.Run()
 }
 
-func Launch() error {
+func Launch(args ...string) error {
 	binary, err := ChromeBinary()
 	if err != nil {
 		return err
 	}
 
-	cmd := exec.Command(binary)
+	cmd := exec.Command(binary, args...)
 	return cmd.Start()
 }
