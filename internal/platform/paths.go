@@ -18,11 +18,23 @@ func ChromeDataDir() (string, error) {
 	case "darwin":
 		return filepath.Join(home, "Library", "Application Support", "Google", "Chrome"), nil
 	case "linux":
-		return filepath.Join(home, ".config", "google-chrome"), nil
+		chromeDir := filepath.Join(home, ".config", "google-chrome")
+		if _, err := os.Stat(chromeDir); err == nil {
+			return chromeDir, nil
+		}
+		chromiumDir := filepath.Join(home, ".config", "chromium")
+		if _, err := os.Stat(chromiumDir); err == nil {
+			return chromiumDir, nil
+		}
+		return chromeDir, nil
 	case "windows":
 		localAppData := os.Getenv("LOCALAPPDATA")
 		if localAppData == "" {
-			return "", fmt.Errorf("LOCALAPPDATA environment variable not set")
+			if home != "" {
+				localAppData = filepath.Join(home, "AppData", "Local")
+			} else {
+				return "", fmt.Errorf("LOCALAPPDATA environment variable not set")
+			}
 		}
 		return filepath.Join(localAppData, "Google", "Chrome", "User Data"), nil
 	default:
