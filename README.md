@@ -28,7 +28,21 @@ Chrome's Gemini feature (Glic) requires specific configuration fields that Chrom
 
 ### Installation
 
-#### Homebrew (macOS/Linux) - Recommended
+#### One-Line Install (Recommended)
+
+**macOS & Linux:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/fxw-labs/glic-switch/main/install.sh | bash
+```
+
+**Windows (PowerShell):**
+
+```powershell
+irm https://raw.githubusercontent.com/fxw-labs/glic-switch/main/install.ps1 | iex
+```
+
+#### Homebrew (macOS/Linux)
 
 ```bash
 brew tap fxw-labs/tap

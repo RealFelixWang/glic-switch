@@ -28,7 +28,21 @@ Chrome 的 Gemini 功能需要特定的配置字段，但 Chrome 每次启动都
 
 ### 安装方法
 
-#### Homebrew (macOS/Linux) - 推荐
+#### 一键安装（推荐）
+
+**Linux & macOS:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/fxw-labs/glic-switch/main/install.sh | bash
+```
+
+**Windows (PowerShell):**
+
+```powershell
+irm https://raw.githubusercontent.com/fxw-labs/glic-switch/main/install.ps1 | iex
+```
+
+#### Homebrew (macOS/Linux)
 
 ```bash
 brew tap fxw-labs/tap
